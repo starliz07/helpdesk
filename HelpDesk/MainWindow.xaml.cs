@@ -1,5 +1,8 @@
 ﻿using Dapper;
 using HelpDesk.Core.Interfaces;
+using HelpDesk.Core.Services;
+using HelpDesk.Data.Infrastructure;
+using HelpDesk.Data.Repositories;
 using Microsoft.Extensions.Configuration;
 using System.Text;
 using System.Windows;
@@ -11,8 +14,6 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
-using HelpDesk.Data.Infrastructure;
-using HelpDesk.Data.Repositories;
 
 
 namespace HelpDesk
@@ -23,34 +24,76 @@ namespace HelpDesk
     public partial class MainWindow : Window
     {
         private ITicketRepository _tickets;
+        private TicketService _ticketService;
         public MainWindow()
         {
             InitializeComponent();
 
-            //читаю строку подключения из appsettings.Development.json
+            //читаем строку подключения
             var config = new ConfigurationBuilder()
                 .SetBasePath(AppContext.BaseDirectory)
-                .AddJsonFile("appsettings.Development.json")
+                .AddJsonFile("appsettings.Development.json", optional: true)
+                .AddUserSecrets<MainWindow>() //подключаю секреты
                 .Build();
 
             var cs = config.GetConnectionString("Postgres")!;
 
             DefaultTypeMap.MatchNamesWithUnderscores = true;
 
-            //создаю репозиторий напрямую
-            _tickets = new TicketRepository(new PostgresConnectionFactory(cs));
+            var factory = new PostgresConnectionFactory(cs);
+            _tickets = new TicketRepository(factory);
+
+            //создаю сервис
+            _ticketService = new TicketService(_tickets, new EmployeeRepository(factory), new StatusTransitionValidator());
         }
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            await LoadDataAsync();
+        }
+
+        private async void Refresh_Click(object sender, RoutedEventArgs e)
+        {
+            await LoadDataAsync();
+        }
+
+        private async System.Threading.Tasks.Task LoadDataAsync()
+        {
             try
             {
-                //запрашиваю все заявки из бд и привязываю их к таблице
                 var tickets = await _tickets.GetAllAsync();
                 TicketsGrid.ItemsSource = tickets;
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Ошибка подключения к БД: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"Ошибка загрузки: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private async void CreateTicket_Click(object sender, RoutedEventArgs e)
+        {
+            var createWindow = new WindowCreateTicket(_ticketService);
+            createWindow.Owner = this;
+
+            if (createWindow.ShowDialog() == true)
+            {
+                await LoadDataAsync();
+            }
+        }
+
+        private async void ChangeStatus_Click(object sender, RoutedEventArgs e)
+        {
+            if (TicketsGrid.SelectedItem is not HelpDesk.Core.Models.Ticket selectedTicket)
+            {
+                MessageBox.Show("Пожалуйста, выберите заявку в таблице!", "Внимание");
+                return;
+            }
+
+            var changeWindow = new WindowChangeStatus(_ticketService, selectedTicket);
+            changeWindow.Owner = this;
+
+            if (changeWindow.ShowDialog() == true)
+            {
+                await LoadDataAsync();
             }
         }
     }

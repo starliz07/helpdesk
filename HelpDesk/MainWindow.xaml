@@ -7,7 +7,7 @@
         mc:Ignorable="d"
         Title="Заявки" Height="500" Width="900"
         Loaded="Window_Loaded">
-    <Grid Margin="10">
+    <Grid Margin="10,10,10,70">
         <DataGrid x:Name="TicketsGrid" 
                   AutoGenerateColumns="False" 
                   IsReadOnly="True"
@@ -21,5 +21,6 @@
                 <DataGridTextColumn Header="Создана" Binding="{Binding CreatedAt}" Width="160"/>
             </DataGrid.Columns>
         </DataGrid>
+        <Button Content="Сменить статус" Width="150" Height="30" Click="ChangeStatus_Click" Margin="365,423,365,-49"/>
     </Grid>
 </Window>
