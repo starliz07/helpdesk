@@ -5,10 +5,20 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:HelpDesk"
         mc:Ignorable="d"
-        Title="Заявки" Height="500" Width="900"
+        Title="Заявки" Height="600" Width="900"
         Loaded="Window_Loaded">
-    <Grid Margin="10,10,10,70">
-        <DataGrid x:Name="TicketsGrid" 
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+            <Button Content="Создать заявку" Width="150" Height="30" Click="CreateTicket_Click" Margin="0,0,10,0"/>
+            <Button Content="Обновить" Width="120" Height="30" Click="Refresh_Click" Margin="0,0,10,0"/>
+            <Button Content="Сменить статус" Width="150" Height="30" Click="ChangeStatus_Click" Margin="0,0,10,0"/>
+            <Button Content="Отчеты" Width="120" Height="30" Click="Reports_Click"/>
+        </StackPanel>
+        <DataGrid x:Name="TicketsGrid" Grid.Row="1"
                   AutoGenerateColumns="False" 
                   IsReadOnly="True"
                   CanUserAddRows="False">
@@ -21,6 +31,5 @@
                 <DataGridTextColumn Header="Создана" Binding="{Binding CreatedAt}" Width="160"/>
             </DataGrid.Columns>
         </DataGrid>
-        <Button Content="Сменить статус" Width="150" Height="30" Click="ChangeStatus_Click" Margin="365,423,365,-49"/>
     </Grid>
 </Window>

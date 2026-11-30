@@ -14,6 +14,8 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.Linq;
+using System.Collections.Generic;
 
 
 namespace HelpDesk
@@ -61,7 +63,17 @@ namespace HelpDesk
             try
             {
                 var tickets = await _tickets.GetAllAsync();
-                TicketsGrid.ItemsSource = tickets;
+
+                //исправление B1: защита от null и пустого списка
+                if (tickets != null && tickets.Count > 0)
+                {
+                    TicketsGrid.ItemsSource = tickets;
+                }
+                else
+                {
+                    MessageBox.Show("Список заявок пуст.", "Внимание");
+                    TicketsGrid.ItemsSource = null;
+                }
             }
             catch (Exception ex)
             {
