@@ -42,10 +42,21 @@ namespace HelpDesk
 
             //просроченные заявки
             var now = DateTimeOffset.UtcNow;
-            var overdue = tickets
-                .Where(t => t.Status != Status.Closed && t.Status != Status.Cancelled)
-                .Where(t => _slaCalculator.CalculateSlaDeadline(t.CreatedAt, t.Priority) < now)
-                .ToList();
+            var overdue = new List<HelpDesk.Core.Models.Ticket>(); // Создаем пустой список
+
+            foreach (var ticket in tickets)
+            {
+                if (ticket.Status != Status.Closed && ticket.Status != Status.Cancelled)
+                {
+                    var deadline = _slaCalculator.CalculateSlaDeadline(ticket.CreatedAt, ticket.Priority);
+
+                    if (deadline < now)
+                    {
+                        overdue.Add(ticket);
+                    }
+                }
+            }
+
             OverdueGrid.ItemsSource = overdue;
         }
     }

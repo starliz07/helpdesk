@@ -64,7 +64,6 @@ namespace HelpDesk
             {
                 var tickets = await _tickets.GetAllAsync();
 
-                //исправление B1: защита от null и пустого списка
                 if (tickets != null && tickets.Count > 0)
                 {
                     TicketsGrid.ItemsSource = tickets;
