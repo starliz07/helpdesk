@@ -96,5 +96,12 @@ namespace HelpDesk
                 await LoadDataAsync();
             }
         }
+
+        private void Reports_Click(object sender, RoutedEventArgs e)
+        {
+            var reportsWindow = new ReportsWindow(_tickets);
+            reportsWindow.Owner = this;
+            reportsWindow.ShowDialog();
+        }
     }
 }
