@@ -16,5 +16,6 @@ namespace HelpDesk.Core.Models
         public Priority Priority { get; set; }
         public Status Status { get; set; } = Status.New;
         public DateTimeOffset CreatedAt { get; set; }
+        public List<string> StatusHistory { get; set; } = new();
     }
 }
