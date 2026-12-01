@@ -17,7 +17,7 @@ namespace HelpDesk.Core.Services
                 Priority.Critical => 4,
                 _ => throw new ArgumentOutOfRangeException(nameof(priority), priority, "Unknown priority")
             };
-            return createdAt.AddHours(hours);
+            return createdAt.AddDays(hours);
         }
     }
 }
