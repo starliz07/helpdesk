@@ -63,7 +63,12 @@ namespace HelpDesk
             try
             {
                 var tickets = await _tickets.GetAllAsync();
-
+                var slaCalc = new SlaCalculator();
+                foreach (var ticket in tickets)
+                {
+                    var deadline = slaCalc.CalculateSlaDeadline(ticket.CreatedAt, ticket.Priority);
+                }
+                //исправление B1: защита от null и пустого списка
                 if (tickets != null && tickets.Count > 0)
                 {
                     TicketsGrid.ItemsSource = tickets;
@@ -79,6 +84,7 @@ namespace HelpDesk
                 MessageBox.Show($"Ошибка загрузки: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
+
 
         private async void CreateTicket_Click(object sender, RoutedEventArgs e)
         {
